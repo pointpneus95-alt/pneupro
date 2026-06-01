@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PneuPro</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F6F3;--surface:#FFFFFF;--surface2:#F0EEE9;--border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);--text:#1A1916;--text2:#6B6860;--text3:#9E9C97;--accent:#1D7A5F;--accent-light:#E6F4F0;--accent-dark:#135442;--warn:#B45309;--warn-light:#FEF3C7;--danger:#B91C1C;--danger-light:#FEE2E2;--radius:10px;--radius-lg:14px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50}
+.main{margin-left:220px;flex:1;padding:2rem;min-height:100vh}
+.logo-area{padding:1.25rem 1rem 1rem;border-bottom:1px solid var(--border)}
+.logo-name{font-size:17px;font-weight:600;color:var(--text)}
+.logo-tag{font-size:11px;color:var(--text3);margin-top:2px}
+.nav{padding:0.75rem 0;flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:0.55rem 1rem;margin:1px 0.5rem;border-radius:8px;cursor:pointer;font-size:13.5px;color:var(--text2);transition:all 0.12s;user-select:none}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-light);color:var(--accent-dark);font-weight:500}
+.nav-icon{width:18px;text-align:center;font-size:15px;flex-shrink:0}
+.page{display:none}
+.page.active{display:block}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.page-title{font-size:20px;font-weight:600;color:var(--text)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.25rem}
+.metric-label{font-size:12px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.4px;font-weight:500}
+.metric-value{font-size:26px;font-weight:600;color:var(--text);letter-spacing:-0.5px}
+.metric-sub{font-size:12px;color:var(--text3);margin-top:4px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1rem}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid var(--border)}
+.card-title{font-size:14px;font-weight:500;color:var(--text)}
+.card-body{padding:1.25rem}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.4px;padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg)}
+td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text);font-size:13.5px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--surface2)}
+.mono{font-family:'DM Mono',monospace;font-size:12.5px}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:500}
+.badge-ok{background:#DCFCE7;color:#166534}
+.badge-low{background:var(--warn-light);color:var(--warn)}
+.badge-out{background:var(--danger-light);color:var(--danger)}
+.badge-paid{background:#DCFCE7;color:#166534}
+.badge-pending{background:var(--warn-light);color:var(--warn)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;transition:all 0.12s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--accent);color:white;border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-danger{background:var(--danger);color:white;border-color:var(--danger)}
+.btn-danger:hover{background:#991B1B}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:12px;font-weight:500;color:var(--text2)}
+.form-group input,.form-group select,.form-group textarea{padding:9px 11px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text)}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,122,95,0.1)}
+.search-bar{display:flex;gap:8px;margin-bottom:1rem}
+.search-bar input{flex:1;padding:9px 12px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif}
+.search-bar input:focus{outline:none;border-color:var(--accent)}
+.search-bar select{padding:9px 11px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif}
+.alert{display:flex;align-items:flex-start;gap:10px;padding:0.85rem 1rem;border-radius:var(--radius);margin-bottom:1rem;font-size:13px}
+.alert-warn{background:var(--warn-light);border:1px solid #FDE68A;color:var(--warn)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);padding:1.5rem;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:1.25rem}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)}
+.client-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.client-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem;display:flex;gap:12px;align-items:flex-start}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:var(--accent-dark);flex-shrink:0}
+.tabs{display:flex;gap:4px;margin-bottom:1rem;background:var(--surface2);border-radius:var(--radius);padding:3px;width:fit-content}
+.tab{padding:6px 16px;border-radius:7px;font-size:13px;cursor:pointer;color:var(--text2);transition:all 0.12s}
+.tab.active{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+.sale-layout{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.empty{text-align:center;padding:3rem 1rem;color:var(--text3)}
+.empty-icon{font-size:32px;margin-bottom:0.75rem}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-state{display:flex;align-items:center;gap:10px;padding:2rem;color:var(--text3);justify-content:center}
+.toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--text);color:white;padding:10px 16px;border-radius:var(--radius);font-size:13px;max-width:300px;animation:slideUp 0.2s ease}
+.toast.success{background:var(--accent)}
+.toast.error{background:var(--danger)}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.invoice-doc{border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;font-size:13px}
+.sidebar-footer{padding:1rem;border-top:1px solid var(--border)}
+.version-tag{font-size:11px;color:var(--text3)}
+</style>
+</head>
+<body>
+<div class="toast-container" id="toasts"></div>
+<div class="layout">
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo-name">🛞 PneuPro</div>
+    <div class="logo-tag">Gestion & Vente</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard',this)"><span class="nav-icon">⊞</span>Tableau de bord</div>
+    <div class="nav-item" id="nav-stock" onclick="showPage('stock',this)"><span class="nav-icon">▤</span>Stock pneus</div>
+    <div class="nav-item" id="nav-ventes" onclick="showPage('ventes',this)"><span class="nav-icon">＋</span>Nouvelle vente</div>
+    <div class="nav-item" id="nav-clients" onclick="showPage('clients',this)"><span class="nav-icon">◎</span>Clients</div>
+    <div class="nav-item" id="nav-factures" onclick="showPage('factures',this)"><span class="nav-icon">≡</span>Factures</div>
+    <div class="nav-item" id="nav-reservations" onclick="showPage('reservations',this)"><span class="nav-icon">📋</span>Réservations</div>
+    <div class="nav-item" id="nav-liens" onclick="showPage('liens',this)"><span class="nav-icon">🔗</span>Liens clients</div>
+  </nav>
+  <div class="sidebar-footer"><div class="version-tag">PneuPro v1.0</div></div>
+</aside>
+<main class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header"><div class="page-title">Tableau de bord</div><div style="font-size:12px;color:var(--text3)" id="last-updated"></div></div>
+  <div class="metrics">
+    <div class="metric"><div class="metric-label">Références</div><div class="metric-value" id="m-refs">—</div><div class="metric-sub">pneus en catalogue</div></div>
+    <div class="metric"><div class="metric-label">Unités stock</div><div class="metric-value" id="m-units">—</div><div class="metric-sub">total disponible</div></div>
+    <div class="metric"><div class="metric-label">Clients</div><div class="metric-value" id="m-clients">—</div><div class="metric-sub">enregistrés</div></div>
+    <div class="metric"><div class="metric-label">CA total</div><div class="metric-value" id="m-ca">—</div><div class="metric-sub">factures émises</div></div>
+  </div>
+  <div id="alert-zone"></div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">Dernières ventes</span></div>
+    <table><thead><tr><th>Client</th><th>Pneu</th><th>Qté</th><th>Montant</th><th>Date</th><th>Statut</th></tr></thead>
+    <tbody id="tb-recent"></tbody></table>
+  </div>
+</div>
+
+<!-- STOCK -->
+<div class="page" id="page-stock">
+  <div class="page-header">
+    <div class="page-title">Stock de pneus</div>
+    <button class="btn btn-primary" onclick="openModal('add-stock')">+ Ajouter un pneu</button>
+  </div>
+  <div class="search-bar">
+    <input type="text" placeholder="Rechercher par marque, modèle, dimension..." id="stock-search" oninput="filterStock()">
+    <select id="stock-filter-season" onchange="filterStock()">
+      <option value="">Toutes saisons</option>
+      <option>Été</option><option>Hiver</option><option>4 saisons</option>
+    </select>
+  </div>
+  <div class="card">
+    <table><thead><tr><th>Marque</th><th>Modèle</th><th>Dimension</th><th>Saison</th><th>Prix achat</th><th>Prix vente</th><th>Stock</th><th>Seuil</th><th>Statut</th><th></th></tr></thead>
+    <tbody id="tb-stock"></tbody></table>
+  </div>
+</div>
+
+<!-- VENTES -->
+<div class="page" id="page-ventes">
+  <div class="page-header"><div class="page-title">Nouvelle vente</div></div>
+  <div class="sale-layout">
+    <div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Informations</span></div>
+        <div class="card-body">
+          <div class="form-group" style="margin-bottom:12px"><label>Client</label>
+            <select id="v-client" onchange="updatePreview()"><option value="">— Sélectionner —</option></select>
+          </div>
+          <div class="form-group" style="margin-bottom:12px"><label>Pneu</label>
+            <select id="v-pneu" onchange="updatePreview()"><option value="">— Choisir —</option></select>
+          </div>
+          <div class="form-group" style="margin-bottom:12px"><label>Quantité</label>
+            <input type="number" id="v-qty" value="4" min="1" max="99" oninput="updatePreview()">
+          </div>
+          <div class="form-group" style="margin-bottom:16px"><label>Notes (optionnel)</label>
+            <textarea id="v-notes" rows="2" style="padding:9px 11px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);resize:vertical" placeholder="Montage, équilibrage..."></textarea>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.85rem 0;border-top:1px solid var(--border);margin-bottom:12px">
+            <span style="font-size:13px;color:var(--text2)">Total TTC</span>
+            <span style="font-size:22px;font-weight:600;font-family:'DM Mono',monospace" id="v-total">0,00 €</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="createSale()">Valider et générer la facture</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Aperçu facture</span></div>
+        <div class="card-body" id="invoice-preview"><div class="empty"><div class="empty-icon">📄</div><div>Sélectionnez un client et un pneu</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENTS -->
+<div class="page" id="page-clients">
+  <div class="page-header">
+    <div class="page-title">Clients</div>
+    <button class="btn btn-primary" onclick="openModal('add-client')">+ Nouveau client</button>
+  </div>
+  <div class="search-bar"><input type="text" placeholder="Rechercher un client..." id="client-search" oninput="filterClients()"></div>
+  <div class="client-grid" id="clients-grid"></div>
+</div>
+
+<!-- FACTURES -->
+<div class="page" id="page-factures">
+  <div class="page-header"><div class="page-title">Factures</div></div>
+  <div class="tabs">
+    <div class="tab active" onclick="setInvoiceTab('all',this)">Toutes</div>
+    <div class="tab" onclick="setInvoiceTab('pending',this)">En attente</div>
+    <div class="tab" onclick="setInvoiceTab('paid',this)">Payées</div>
+  </div>
+  <div class="card">
+    <table><thead><tr><th>N° Facture</th><th>Client</th><th>Détail</th><th>Montant</th><th>Date</th><th>Statut</th><th></th></tr></thead>
+    <tbody id="tb-invoices"></tbody></table>
+  </div>
+</div>
+
+
+<!-- RESERVATIONS -->
+<div class="page" id="page-reservations">
+  <div class="page-header"><div class="page-title">Réservations clients</div></div>
+  <div class="tabs">
+    <div class="tab active" onclick="setResaTab('all',this)">Toutes</div>
+    <div class="tab" onclick="setResaTab('en_attente',this)">En attente</div>
+    <div class="tab" onclick="setResaTab('confirmee',this)">Confirmées</div>
+    <div class="tab" onclick="setResaTab('annulee',this)">Annulées</div>
+  </div>
+  <div class="card">
+    <table><thead><tr><th>Client</th><th>Pneu</th><th>Qté</th><th>Montant</th><th>Notes</th><th>Date</th><th>Statut</th><th>Actions</th></tr></thead>
+    <tbody id="tb-reservations"></tbody></table>
+  </div>
+</div>
+
+<!-- LIENS CLIENTS -->
+<div class="page" id="page-liens">
+  <div class="page-header"><div class="page-title">Liens de connexion clients</div></div>
+  <div class="card" style="margin-bottom:1rem">
+    <div class="card-header"><span class="card-title">Générer un lien pour un client</span></div>
+    <div class="card-body">
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Sélectionner un client</label>
+        <select id="link-client"><option value="">— Choisir —</option></select>
+      </div>
+      <button class="btn btn-primary" onclick="generateLink()">🔗 Générer le lien</button>
+      <div id="link-result" style="margin-top:1rem;display:none">
+        <div style="background:var(--bg);border-radius:var(--radius);padding:1rem">
+          <div style="font-size:12px;font-weight:500;margin-bottom:8px">Lien à envoyer par SMS/WhatsApp/Email :</div>
+          <div id="link-url" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);word-break:break-all;background:var(--surface);padding:8px;border-radius:6px;border:1px solid var(--border)"></div>
+          <button class="btn btn-primary" style="margin-top:8px;width:100%;justify-content:center" onclick="copyLink()">📋 Copier le lien</button>
+          <div style="font-size:11px;color:var(--text3);margin-top:6px;text-align:center">⚠ Ce lien expire dans 24 heures</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-add-stock">
+  <div class="modal">
+    <div class="modal-title">Ajouter un pneu au stock</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Marque *</label><input type="text" id="s-brand" placeholder="ex: Michelin"></div>
+      <div class="form-group"><label>Modèle *</label><input type="text" id="s-model" placeholder="ex: Primacy 4"></div>
+      <div class="form-group"><label>Dimension *</label><input type="text" id="s-dim" placeholder="ex: 205/55 R16"></div>
+      <div class="form-group"><label>Saison</label><select id="s-season"><option>Été</option><option>Hiver</option><option>4 saisons</option></select></div>
+      <div class="form-group"><label>Prix achat (€)</label><input type="number" id="s-buy" placeholder="0.00" step="0.01"></div>
+      <div class="form-group"><label>Prix vente (€)</label><input type="number" id="s-sell" placeholder="0.00" step="0.01"></div>
+      <div class="form-group"><label>Quantité initiale</label><input type="number" id="s-qty" value="0" min="0"></div>
+      <div class="form-group"><label>Seuil d'alerte</label><input type="number" id="s-min" value="2" min="0"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('add-stock')">Annuler</button>
+      <button class="btn btn-primary" onclick="addStock()">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-client">
+  <div class="modal">
+    <div class="modal-title">Nouveau client</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Prénom *</label><input type="text" id="c-first" placeholder="Prénom"></div>
+      <div class="form-group"><label>Nom *</label><input type="text" id="c-last" placeholder="Nom"></div>
+      <div class="form-group"><label>Téléphone</label><input type="text" id="c-phone" placeholder="06 00 00 00 00"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="c-email" placeholder="email@exemple.com"></div>
+      <div class="form-group full"><label>Véhicule</label><input type="text" id="c-vehicle" placeholder="ex: Renault Clio 2020"></div>
+      <div class="form-group full"><label>Adresse</label><input type="text" id="c-address" placeholder="ex: 12 rue de la Paix, Paris"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('add-client')">Annuler</button>
+      <button class="btn btn-primary" onclick="addClient()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-adjust-qty">
+  <div class="modal" style="width:360px">
+    <div class="modal-title">Ajuster le stock</div>
+    <div style="margin-bottom:1rem;font-size:13px;color:var(--text2)" id="adjust-info"></div>
+    <div class="form-group"><label>Nouvelle quantité</label><input type="number" id="adjust-qty" min="0"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('adjust-qty')">Annuler</button>
+      <button class="btn btn-primary" onclick="confirmAdjust()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-invoice-view">
+  <div class="modal" style="width:560px">
+    <div id="invoice-view-content"></div>
+    <div class="modal-footer" id="invoice-view-footer">
+      <button class="btn" onclick="closeModal('invoice-view')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL EDIT STOCK -->
+<div class="modal-overlay" id="modal-edit-stock">
+  <div class="modal">
+    <div class="modal-title">Modifier le pneu</div>
+    <input type="hidden" id="es-id">
+    <div class="form-grid">
+      <div class="form-group"><label>Marque *</label><input type="text" id="es-brand"></div>
+      <div class="form-group"><label>Modèle *</label><input type="text" id="es-model"></div>
+      <div class="form-group"><label>Dimension *</label><input type="text" id="es-dim"></div>
+      <div class="form-group"><label>Saison</label><select id="es-season"><option>Été</option><option>Hiver</option><option>4 saisons</option></select></div>
+      <div class="form-group"><label>Prix achat (€)</label><input type="number" id="es-buy" step="0.01"></div>
+      <div class="form-group"><label>Prix vente (€)</label><input type="number" id="es-sell" step="0.01"></div>
+      <div class="form-group"><label>Quantité</label><input type="number" id="es-qty" min="0"></div>
+      <div class="form-group"><label>Seuil d'alerte</label><input type="number" id="es-min" min="0"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('edit-stock')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveStock()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDIT CLIENT -->
+<div class="modal-overlay" id="modal-edit-client">
+  <div class="modal">
+    <div class="modal-title">Modifier le client</div>
+    <input type="hidden" id="ec-id">
+    <div class="form-grid">
+      <div class="form-group"><label>Prénom *</label><input type="text" id="ec-first"></div>
+      <div class="form-group"><label>Nom *</label><input type="text" id="ec-last"></div>
+      <div class="form-group"><label>Téléphone</label><input type="text" id="ec-phone"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="ec-email"></div>
+      <div class="form-group full"><label>Véhicule</label><input type="text" id="ec-vehicle"></div>
+      <div class="form-group full"><label>Adresse</label><input type="text" id="ec-address"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('edit-client')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveClient()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRM DELETE -->
+<div class="modal-overlay" id="modal-confirm-delete">
+  <div class="modal" style="width:380px">
+    <div class="modal-title">⚠️ Confirmer la suppression</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:1rem" id="delete-msg">Êtes-vous sûr de vouloir supprimer cet élément ?</div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('confirm-delete')">Annuler</button>
+      <button class="btn btn-danger" id="delete-confirm-btn">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://wymysmhwbajrwfexbuuu.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind5bXlzbWh3YmFqcndmZXhidXV1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3MjQwMjgsImV4cCI6MjA5NTMwMDAyOH0.Apub4xmEHqkFg2NgjgHTOOsIHNwCDrEj4t4NurvtFYk';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let allStock = [];
+let allClients = [];
+let currentInvoiceTab = 'all';
+let adjustingItem = null;
+
+// TOAST
+function toast(msg, type='') {
+  const c = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// MODALS
+function openModal(id) { document.getElementById('modal-'+id).classList.add('open'); }
+function closeModal(id) { document.getElementById('modal-'+id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); }));
+
+// FORMAT DATE
+function fDate(d) {
+  if(!d) return '—';
+  return new Date(d).toLocaleDateString('fr-FR');
+}
+
+// NAVIGATION
+function showPage(p, el) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  if(el) el.classList.add('active');
+  if(p==='dashboard') loadDashboard();
+  if(p==='stock') loadStock();
+  if(p==='clients') loadClients();
+  if(p==='factures') loadInvoices(currentInvoiceTab);
+  if(p==='ventes') loadSaleSelects();
+  if(p==='reservations') loadReservations();
+  if(p==='liens') loadLiensPage();
+}
+
+// BADGE
+function getBadge(item) {
+  if(item.quantite===0) return ['Rupture','badge-out'];
+  if(item.quantite<=item.seuil_alerte) return ['Stock faible','badge-low'];
+  return ['OK','badge-ok'];
+}
+
+// DASHBOARD
+async function loadDashboard() {
+  try {
+    const [sr, cr, ir] = await Promise.all([
+      sb.from('pneus').select('*'),
+      sb.from('clients').select('id'),
+      sb.from('factures').select('*,clients(prenom,nom),pneus(marque,modele)').order('created_at',{ascending:false}).limit(10)
+    ]);
+    const stock = sr.data||[];
+    const clients = cr.data||[];
+    const invoices = ir.data||[];
+    document.getElementById('m-refs').textContent = stock.length;
+    document.getElementById('m-units').textContent = stock.reduce((a,b)=>a+b.quantite,0);
+    document.getElementById('m-clients').textContent = clients.length;
+    document.getElementById('m-ca').textContent = invoices.reduce((a,b)=>a+parseFloat(b.montant_total||0),0).toFixed(0)+' €';
+    document.getElementById('last-updated').textContent = 'Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    const out = stock.filter(i=>i.quantite===0);
+    const low = stock.filter(i=>i.quantite>0&&i.quantite<=i.seuil_alerte);
+    const az = document.getElementById('alert-zone');
+    az.innerHTML = (out.length||low.length) ? `<div class="alert alert-warn">⚠ ${out.length} rupture(s) — ${low.length} stock(s) faible(s)</div>` : '';
+    const tb = document.getElementById('tb-recent');
+    if(!invoices.length) { tb.innerHTML='<tr><td colspan="6"><div class="empty"><div class="empty-icon">📊</div><div>Aucune vente pour l\'instant</div></div></td></tr>'; return; }
+    tb.innerHTML = invoices.map(inv => {
+      const cl = inv.clients ? `${inv.clients.prenom} ${inv.clients.nom}` : '—';
+      const pn = inv.pneus ? `${inv.pneus.marque} ${inv.pneus.modele}` : '—';
+      const st = inv.payee ? '<span class="badge badge-paid">Payée</span>' : '<span class="badge badge-pending">En attente</span>';
+      return `<tr><td>${cl}</td><td>${pn}</td><td>${inv.quantite}</td><td class="mono">${parseFloat(inv.montant_total).toFixed(2)} €</td><td>${fDate(inv.created_at)}</td><td>${st}</td></tr>`;
+    }).join('');
+  } catch(e) { toast('Erreur connexion base de données','error'); }
+}
+
+// STOCK
+async function loadStock() {
+  const tb = document.getElementById('tb-stock');
+  tb.innerHTML = '<tr><td colspan="10"><div class="loading-state"><div class="spinner"></div> Chargement...</div></td></tr>';
+  const {data,error} = await sb.from('pneus').select('*').order('marque');
+  if(error) { toast('Erreur chargement stock','error'); return; }
+  allStock = data||[];
+  renderStock(allStock);
+}
+
+function renderStock(items) {
+  const tb = document.getElementById('tb-stock');
+  if(!items.length) { tb.innerHTML='<tr><td colspan="10"><div class="empty"><div class="empty-icon">📦</div><div>Aucun pneu trouvé</div></div></td></tr>'; return; }
+  tb.innerHTML = items.map(i => {
+    const [s,c] = getBadge(i);
+    return `<tr><td style="font-weight:500">${i.marque}</td><td>${i.modele}</td><td class="mono">${i.dimension}</td><td>${i.saison}</td><td class="mono">${parseFloat(i.prix_achat).toFixed(2)} €</td><td class="mono" style="font-weight:500">${parseFloat(i.prix_vente).toFixed(2)} €</td><td style="font-weight:600">${i.quantite}</td><td class="mono" style="color:var(--text3)">${i.seuil_alerte}</td><td><span class="badge ${c}">${s}</span></td><td style="display:flex;gap:4px"><button class="btn btn-sm" onclick="openAdjust(${i.id},'${i.marque} ${i.modele}',${i.quantite})">Ajuster</button><button class="btn btn-sm" onclick="openEditStock(${i.id})">✏️</button><button class="btn btn-sm btn-danger" onclick="confirmDelete('stock',${i.id},'${i.marque} ${i.modele}')">🗑</button></td></tr>`;
+  }).join('');
+}
+
+function filterStock() {
+  const q = document.getElementById('stock-search').value.toLowerCase();
+  const s = document.getElementById('stock-filter-season').value;
+  renderStock(allStock.filter(i => (i.marque+i.modele+i.dimension+i.saison).toLowerCase().includes(q) && (!s||i.saison===s)));
+}
+
+async function addStock() {
+  const brand=document.getElementById('s-brand').value.trim();
+  const model=document.getElementById('s-model').value.trim();
+  const dim=document.getElementById('s-dim').value.trim();
+  if(!brand||!model||!dim){toast('Marque, modèle et dimension requis','error');return;}
+  const {error}=await sb.from('pneus').insert([{marque:brand,modele:model,dimension:dim,saison:document.getElementById('s-season').value,prix_achat:parseFloat(document.getElementById('s-buy').value)||0,prix_vente:parseFloat(document.getElementById('s-sell').value)||0,quantite:parseInt(document.getElementById('s-qty').value)||0,seuil_alerte:parseInt(document.getElementById('s-min').value)||2}]);
+  if(error){toast('Erreur: '+error.message,'error');return;}
+  toast('Pneu ajouté !','success');
+  closeModal('add-stock');
+  ['s-brand','s-model','s-dim','s-buy','s-sell'].forEach(id=>document.getElementById(id).value='');
+  loadStock();
+}
+
+function openAdjust(id,name,qty) {
+  adjustingItem=id;
+  document.getElementById('adjust-info').textContent=`${name} — stock actuel: ${qty}`;
+  document.getElementById('adjust-qty').value=qty;
+  openModal('adjust-qty');
+}
+
+async function confirmAdjust() {
+  const qty=parseInt(document.getElementById('adjust-qty').value);
+  if(isNaN(qty)||qty<0){toast('Quantité invalide','error');return;}
+  const {error}=await sb.from('pneus').update({quantite:qty}).eq('id',adjustingItem);
+  if(error){toast('Erreur','error');return;}
+  toast('Stock mis à jour','success');
+  closeModal('adjust-qty');
+  loadStock();
+}
+
+// CLIENTS
+async function loadClients() {
+  const {data,error}=await sb.from('clients').select('*').order('nom');
+  if(error){toast('Erreur chargement clients','error');return;}
+  allClients=data||[];
+  renderClients(allClients);
+}
+
+function renderClients(items) {
+  const g=document.getElementById('clients-grid');
+  if(!items.length){g.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">👤</div><div>Aucun client enregistré</div></div>';return;}
+  g.innerHTML=items.map(c=>{
+    const ini=((c.prenom||'')[0]||'')+((c.nom||'')[0]||'');
+    return `<div class="client-card"><div class="avatar">${ini.toUpperCase()}</div><div style="flex:1"><div style="font-size:14px;font-weight:500">${c.prenom} ${c.nom}</div><div style="font-size:12px;color:var(--text3)">${c.telephone||'—'}</div><div style="font-size:12px;color:var(--text3)">${c.email||'—'}</div><div style="font-size:12px;color:var(--text2);margin-top:4px">${c.vehicule||''}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-sm" onclick="openEditClient(${c.id})">✏️ Modifier</button><button class="btn btn-sm btn-danger" onclick="confirmDelete('client',${c.id},'${c.prenom} ${c.nom}')">🗑 Supprimer</button></div></div></div>`;
+  }).join('');
+}
+
+function filterClients() {
+  const q=document.getElementById('client-search').value.toLowerCase();
+  renderClients(allClients.filter(c=>(c.prenom+' '+c.nom+(c.telephone||'')).toLowerCase().includes(q)));
+}
+
+async function addClient() {
+  const first=document.getElementById('c-first').value.trim();
+  const last=document.getElementById('c-last').value.trim();
+  if(!first||!last){toast('Prénom et nom requis','error');return;}
+  const {error}=await sb.from('clients').insert([{prenom:first,nom:last,telephone:document.getElementById('c-phone').value,email:document.getElementById('c-email').value,vehicule:document.getElementById('c-vehicle').value,adresse:document.getElementById('c-address').value}]);
+  if(error){toast('Erreur: '+error.message,'error');return;}
+  toast('Client créé !','success');
+  closeModal('add-client');
+  ['c-first','c-last','c-phone','c-email','c-vehicle','c-address'].forEach(id=>document.getElementById(id).value='');
+  loadClients();
+}
+
+// VENTES
+async function loadSaleSelects() {
+  const [cr,pr]=await Promise.all([sb.from('clients').select('id,prenom,nom').order('nom'),sb.from('pneus').select('id,marque,modele,dimension,prix_vente,quantite').gt('quantite',0).order('marque')]);
+  const cs=document.getElementById('v-client');
+  cs.innerHTML='<option value="">— Sélectionner un client —</option>'+(cr.data||[]).map(c=>`<option value="${c.id}">${c.prenom} ${c.nom}</option>`).join('');
+  const ps=document.getElementById('v-pneu');
+  ps.innerHTML='<option value="">— Choisir un pneu —</option>'+(pr.data||[]).map(p=>`<option value="${p.id}" data-price="${p.prix_vente}" data-stock="${p.quantite}">${p.marque} ${p.modele} ${p.dimension} — ${parseFloat(p.prix_vente).toFixed(2)}€/u (stock: ${p.quantite})</option>`).join('');
+  updatePreview();
+}
+
+function updatePreview() {
+  const po=document.getElementById('v-pneu');
+  const sel=po.options[po.selectedIndex];
+  const price=sel?parseFloat(sel.dataset.price)||0:0;
+  const qty=parseInt(document.getElementById('v-qty').value)||0;
+  const total=price*qty;
+  document.getElementById('v-total').textContent=total.toFixed(2)+' €';
+  const cid=document.getElementById('v-client').value;
+  const pid=document.getElementById('v-pneu').value;
+  const prev=document.getElementById('invoice-preview');
+  if(!cid||!pid||!price){prev.innerHTML='<div class="empty"><div class="empty-icon">📄</div><div>Sélectionnez un client et un pneu</div></div>';return;}
+  const cl=allClients.find(c=>c.id==cid)||{};
+  const d=new Date().toLocaleDateString('fr-FR');
+  const pt=sel.textContent.split(' — ')[0];
+  prev.innerHTML=`<div class="invoice-doc"><div style="display:flex;justify-content:space-between;margin-bottom:1rem"><div><div style="font-size:16px;font-weight:600">🛞 PneuPro</div><div style="font-size:11px;color:var(--text3)">Aperçu — ${d}</div></div><span class="badge badge-pending">Brouillon</span></div><div style="margin-bottom:12px;background:var(--bg);padding:8px;border-radius:8px"><div style="font-weight:500">${cl.prenom||''} ${cl.nom||''}</div><div style="font-size:12px;color:var(--text3)">${cl.vehicule||''} — ${cl.telephone||''}</div></div><table style="font-size:12px"><tr style="background:var(--bg)"><th>Article</th><th>Qté</th><th>P.U.</th><th>Total</th></tr><tr><td>${pt}</td><td>${qty}</td><td>${price.toFixed(2)}€</td><td style="font-weight:600">${total.toFixed(2)}€</td></tr></table><div style="text-align:right;font-weight:600;font-size:15px;padding-top:10px;border-top:1px solid var(--border);margin-top:10px">Total TTC: ${total.toFixed(2)} €</div></div>`;
+}
+
+async function createSale() {
+  const cid=document.getElementById('v-client').value;
+  const pid=document.getElementById('v-pneu').value;
+  const qty=parseInt(document.getElementById('v-qty').value)||0;
+  const notes=document.getElementById('v-notes').value;
+  if(!cid||!pid||qty<1){toast('Client, pneu et quantité requis','error');return;}
+  const po=document.getElementById('v-pneu');
+  const sel=po.options[po.selectedIndex];
+  const price=parseFloat(sel.dataset.price)||0;
+  const stockAvail=parseInt(sel.dataset.stock)||0;
+  if(qty>stockAvail){toast(`Stock insuffisant (disponible: ${stockAvail})`,'error');return;}
+  const total=price*qty;
+  const {error:eInv}=await sb.from('factures').insert([{client_id:parseInt(cid),pneu_id:parseInt(pid),quantite:qty,montant_total:total,notes:notes,payee:false}]);
+  if(eInv){toast('Erreur: '+eInv.message,'error');return;}
+  await sb.from('pneus').update({quantite:stockAvail-qty}).eq('id',parseInt(pid));
+  toast('Vente enregistrée et facture générée !','success');
+  document.getElementById('v-client').value='';
+  document.getElementById('v-pneu').value='';
+  document.getElementById('v-qty').value='4';
+  document.getElementById('v-notes').value='';
+  updatePreview();
+  loadSaleSelects();
+}
+
+// FACTURES
+async function loadInvoices(filter) {
+  currentInvoiceTab=filter;
+  const tb=document.getElementById('tb-invoices');
+  tb.innerHTML='<tr><td colspan="7"><div class="loading-state"><div class="spinner"></div> Chargement...</div></td></tr>';
+  let q=sb.from('factures').select('*,clients(prenom,nom),pneus(marque,modele,dimension)').order('created_at',{ascending:false});
+  if(filter==='paid') q=q.eq('payee',true);
+  if(filter==='pending') q=q.eq('payee',false);
+  const {data,error}=await q;
+  if(error){toast('Erreur chargement factures','error');return;}
+  const invoices=data||[];
+  if(!invoices.length){tb.innerHTML='<tr><td colspan="7"><div class="empty"><div class="empty-icon">🧾</div><div>Aucune facture</div></div></td></tr>';return;}
+  let num=invoices.length;
+  tb.innerHTML=invoices.map(inv=>{
+    const cl=inv.clients?`${inv.clients.prenom} ${inv.clients.nom}`:'—';
+    const pn=inv.pneus?`${inv.pneus.marque} ${inv.pneus.modele} ×${inv.quantite}`:'—';
+    const st=inv.payee?'<span class="badge badge-paid">Payée</span>':'<span class="badge badge-pending">En attente</span>';
+    const n='FAC-'+String(num--).padStart(4,'0');
+    return `<tr><td class="mono" style="font-weight:500">${n}</td><td>${cl}</td><td style="color:var(--text2)">${pn}</td><td class="mono" style="font-weight:500">${parseFloat(inv.montant_total).toFixed(2)} €</td><td style="color:var(--text3)">${fDate(inv.created_at)}</td><td>${st}</td><td><button class="btn btn-sm" onclick="viewInvoice(${inv.id})">Voir</button></td></tr>`;
+  }).join('');
+}
+
+function setInvoiceTab(f,el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  loadInvoices(f);
+}
+
+async function viewInvoice(id) {
+  const {data,error}=await sb.from('factures').select('*,clients(*),pneus(*)').eq('id',id).single();
+  if(error||!data){toast('Erreur','error');return;}
+  const inv=data;
+  const cl=inv.clients||{};
+  const pn=inv.pneus||{};
+  const total=parseFloat(inv.montant_total);
+  const pu=inv.quantite?(total/inv.quantite).toFixed(2):'0.00';
+  const st=inv.payee?'<span class="badge badge-paid">Payée</span>':'<span class="badge badge-pending">En attente</span>';
+  document.getElementById('invoice-view-content').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem"><div><div style="font-size:18px;font-weight:600">🛞 PneuPro</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${fDate(inv.created_at)}</div></div>${st}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem"><div style="background:var(--bg);border-radius:var(--radius);padding:0.85rem"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;margin-bottom:6px">Client</div><div style="font-weight:500">${cl.prenom||''} ${cl.nom||''}</div><div style="font-size:12px;color:var(--text3)">${cl.telephone||''}</div><div style="font-size:12px;color:var(--text3)">${cl.vehicule||''}</div></div><div style="background:var(--bg);border-radius:var(--radius);padding:0.85rem"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;margin-bottom:6px">Détails</div>${inv.notes?`<div style="font-size:12px;color:var(--text2)">${inv.notes}</div>`:''}</div></div><table style="width:100%;font-size:13px;margin-bottom:1rem"><thead><tr><th>Article</th><th>Dim.</th><th>Qté</th><th>P.U.</th><th>Total</th></tr></thead><tbody><tr><td style="font-weight:500">${pn.marque||''} ${pn.modele||''}</td><td class="mono">${pn.dimension||''}</td><td>${inv.quantite}</td><td class="mono">${pu} €</td><td class="mono" style="font-weight:600">${total.toFixed(2)} €</td></tr></tbody></table><div style="text-align:right;font-size:17px;font-weight:600;padding-top:10px;border-top:1px solid var(--border)">Total TTC: ${total.toFixed(2)} €</div>`;
+  const footer=document.getElementById('invoice-view-footer');
+  footer.innerHTML=`<button class="btn" onclick="closeModal('invoice-view')">Fermer</button>${!inv.payee?`<button class="btn btn-primary" onclick="markPaid(${inv.id})">Marquer comme payée</button>`:''}`;
+  openModal('invoice-view');
+}
+
+async function markPaid(id) {
+  const {error}=await sb.from('factures').update({payee:true}).eq('id',id);
+  if(error){toast('Erreur','error');return;}
+  toast('Facture marquée comme payée','success');
+  closeModal('invoice-view');
+  loadInvoices(currentInvoiceTab);
+}
+
+
+// EDIT STOCK
+function openEditStock(id) {
+  const item = allStock.find(i => i.id === id);
+  if(!item) return;
+  document.getElementById('es-id').value = id;
+  document.getElementById('es-brand').value = item.marque;
+  document.getElementById('es-model').value = item.modele;
+  document.getElementById('es-dim').value = item.dimension;
+  document.getElementById('es-season').value = item.saison;
+  document.getElementById('es-buy').value = item.prix_achat;
+  document.getElementById('es-sell').value = item.prix_vente;
+  document.getElementById('es-qty').value = item.quantite;
+  document.getElementById('es-min').value = item.seuil_alerte;
+  openModal('edit-stock');
+}
+
+async function saveStock() {
+  const id = document.getElementById('es-id').value;
+  const brand = document.getElementById('es-brand').value.trim();
+  const model = document.getElementById('es-model').value.trim();
+  const dim = document.getElementById('es-dim').value.trim();
+  if(!brand||!model||!dim){toast('Marque, modèle et dimension requis','error');return;}
+  const {error} = await sb.from('pneus').update({
+    marque: brand, modele: model, dimension: dim,
+    saison: document.getElementById('es-season').value,
+    prix_achat: parseFloat(document.getElementById('es-buy').value)||0,
+    prix_vente: parseFloat(document.getElementById('es-sell').value)||0,
+    quantite: parseInt(document.getElementById('es-qty').value)||0,
+    seuil_alerte: parseInt(document.getElementById('es-min').value)||2
+  }).eq('id', id);
+  if(error){toast('Erreur: '+error.message,'error');return;}
+  toast('Pneu mis à jour !','success');
+  closeModal('edit-stock');
+  loadStock();
+}
+
+// EDIT CLIENT
+function openEditClient(id) {
+  const c = allClients.find(x => x.id === id);
+  if(!c) return;
+  document.getElementById('ec-id').value = id;
+  document.getElementById('ec-first').value = c.prenom||'';
+  document.getElementById('ec-last').value = c.nom||'';
+  document.getElementById('ec-phone').value = c.telephone||'';
+  document.getElementById('ec-email').value = c.email||'';
+  document.getElementById('ec-vehicle').value = c.vehicule||'';
+  document.getElementById('ec-address').value = c.adresse||'';
+  openModal('edit-client');
+}
+
+async function saveClient() {
+  const id = document.getElementById('ec-id').value;
+  const first = document.getElementById('ec-first').value.trim();
+  const last = document.getElementById('ec-last').value.trim();
+  if(!first||!last){toast('Prénom et nom requis','error');return;}
+  const {error} = await sb.from('clients').update({
+    prenom: first, nom: last,
+    telephone: document.getElementById('ec-phone').value,
+    email: document.getElementById('ec-email').value,
+    vehicule: document.getElementById('ec-vehicle').value,
+    adresse: document.getElementById('ec-address').value
+  }).eq('id', id);
+  if(error){toast('Erreur: '+error.message,'error');return;}
+  toast('Client mis à jour !','success');
+  closeModal('edit-client');
+  loadClients();
+}
+
+// DELETE
+function confirmDelete(type, id, name) {
+  document.getElementById('delete-msg').textContent = `Supprimer "${name}" ? Cette action est irréversible.`;
+  const btn = document.getElementById('delete-confirm-btn');
+  btn.onclick = () => doDelete(type, id);
+  openModal('confirm-delete');
+}
+
+async function doDelete(type, id) {
+  closeModal('confirm-delete');
+  const table = type === 'stock' ? 'pneus' : 'clients';
+  const {error} = await sb.from(table).delete().eq('id', id);
+  if(error){toast('Erreur suppression: '+error.message,'error');return;}
+  toast('Supprimé avec succès','success');
+  if(type==='stock') loadStock();
+  else loadClients();
+}
+
+
+// RESERVATIONS
+let currentResaTab = 'all';
+
+async function loadReservations() {
+  const tb = document.getElementById('tb-reservations');
+  tb.innerHTML = '<tr><td colspan="8"><div class="loading-state"><div class="spinner"></div> Chargement...</div></td></tr>';
+  let q = sb.from('reservations').select('*,clients(prenom,nom),pneus(marque,modele,dimension,prix_vente)').order('created_at',{ascending:false});
+  if(currentResaTab !== 'all') q = q.eq('statut', currentResaTab);
+  const {data,error} = await q;
+  if(error){toast('Erreur réservations','error');return;}
+  const items = data||[];
+  if(!items.length){tb.innerHTML='<tr><td colspan="8"><div class="empty"><div class="empty-icon">📋</div><div>Aucune réservation</div></div></td></tr>';return;}
+  tb.innerHTML = items.map(r => {
+    const cl = r.clients ? `${r.clients.prenom} ${r.clients.nom}` : '—';
+    const pn = r.pneus ? `${r.pneus.marque} ${r.pneus.modele} ${r.pneus.dimension}` : '—';
+    const total = r.pneus ? (r.quantite * parseFloat(r.pneus.prix_vente||0)).toFixed(2) : '—';
+    let badge = '';
+    if(r.statut==='en_attente') badge='<span class="badge badge-pending">En attente</span>';
+    else if(r.statut==='confirmee') badge='<span class="badge badge-ok">Confirmée</span>';
+    else if(r.statut==='annulee') badge='<span class="badge badge-out">Annulée</span>';
+    return `<tr>
+      <td style="font-weight:500">${cl}</td>
+      <td>${pn}</td>
+      <td>${r.quantite}</td>
+      <td class="mono">${total} €</td>
+      <td style="color:var(--text2);font-size:12px">${r.notes||'—'}</td>
+      <td style="color:var(--text3)">${fDate(r.created_at)}</td>
+      <td>${badge}</td>
+      <td style="display:flex;gap:4px">
+        ${r.statut==='en_attente'?`<button class="btn btn-sm btn-primary" onclick="updateResa(${r.id},'confirmee')">✓</button><button class="btn btn-sm btn-danger" onclick="updateResa(${r.id},'annulee')">✕</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function setResaTab(f, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentResaTab = f;
+  loadReservations();
+}
+
+async function updateResa(id, statut) {
+  const {error} = await sb.from('reservations').update({statut}).eq('id',id);
+  if(error){toast('Erreur','error');return;}
+  if(statut==='annulee') {
+    // restore stock
+    const {data} = await sb.from('reservations').select('*,pneus(quantite)').eq('id',id).single();
+    if(data&&data.pneus) {
+      await sb.from('pneus').update({quantite: data.pneus.quantite + data.quantite}).eq('id',data.pneu_id);
+    }
+  }
+  toast(statut==='confirmee'?'Réservation confirmée !':'Réservation annulée', 'success');
+  loadReservations();
+}
+
+// LIENS CLIENTS
+async function loadLiensPage() {
+  const {data} = await sb.from('clients').select('id,prenom,nom').order('nom');
+  const sel = document.getElementById('link-client');
+  sel.innerHTML = '<option value="">— Choisir —</option>' + (data||[]).map(c=>`<option value="${c.id}">${c.prenom} ${c.nom}</option>`).join('');
+  document.getElementById('link-result').style.display = 'none';
+}
+
+async function generateLink() {
+  const cid = document.getElementById('link-client').value;
+  if(!cid){toast('Sélectionnez un client','error');return;}
+  const token = Math.random().toString(36).substring(2) + Date.now().toString(36) + Math.random().toString(36).substring(2);
+  const expires = new Date(Date.now() + 24*60*60*1000).toISOString();
+  const {error} = await sb.from('client_tokens').insert([{client_id:parseInt(cid),token,expires_at:expires}]);
+  if(error){toast('Erreur génération: '+error.message,'error');return;}
+  const link = window.location.origin + '/client.html?token=' + token;
+  document.getElementById('link-url').textContent = link;
+  document.getElementById('link-result').style.display = 'block';
+  toast('Lien généré !','success');
+}
+
+function copyLink() {
+  const url = document.getElementById('link-url').textContent;
+  navigator.clipboard.writeText(url).then(()=>toast('Lien copié !','success'));
+}
+
+// INIT
+window.addEventListener('load', () => { loadDashboard(); });
+</script>
+</body>
+</html>
